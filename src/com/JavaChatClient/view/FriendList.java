@@ -5,11 +5,14 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseListener;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import javax.swing.*;
+import com.yychat.control.YychatClientConnection;
 import com.yychat.model.Message;
+import com.yychat.model.MessageType;
 
 // 继承 JFrame 作为主窗口
 public class FriendList extends JFrame implements ActionListener, MouseListener {
@@ -26,6 +29,9 @@ public class FriendList extends JFrame implements ActionListener, MouseListener 
     // 实验 21：用好友名字快速找到对应图标，供在线状态激活使用
     final HashMap<String, JLabel> friendLabelByName = new HashMap<>();
     final List<String> friendNames = new ArrayList<>();
+    // 实验 23：添加好友面板和按钮
+    JPanel addFriendPanel;
+    JButton addFriendButton;
 
     // ================= 定义卡片 2 (陌生人面板) 中的组件 =================
     JPanel strangerPanel; // 卡片 2 中组件的容器
@@ -64,8 +70,14 @@ public class FriendList extends JFrame implements ActionListener, MouseListener 
         // 1. 创建卡片 1 (好友面板) 中的组件
         friendPanel = new JPanel(new BorderLayout()); // 卡片 1 设置边界布局模式
 
+        // 实验 23：添加好友按钮和“我的好友”放在卡片 1 顶部
+        addFriendPanel = new JPanel(new GridLayout(2, 1));
+        addFriendButton = new JButton("添加好友");
+        addFriendButton.addActionListener(this);
         myFriendButton1 = new JButton("我的好友");
-        friendPanel.add(myFriendButton1, "North"); // 把我的好友按钮添加到卡片 1 的北部
+        addFriendPanel.add(addFriendButton);
+        addFriendPanel.add(myFriendButton1);
+        friendPanel.add(addFriendPanel, "North");
 
         // 创建中间的好友列表滚动条面板
         // 实验 21：个数由数据库返回的好友名字决定，不再固定显示 50 个
@@ -210,6 +222,23 @@ public class FriendList extends JFrame implements ActionListener, MouseListener 
      */
     @Override
     public void actionPerformed(ActionEvent e) {
+        if (e.getSource() == addFriendButton) {
+            // 实验 23：输入新好友名字，并发送添加好友请求
+            String newFriend = JOptionPane.showInputDialog(this, "请输入新好友的名字：");
+            if (newFriend != null && !newFriend.trim().isEmpty()) {
+                Message addFriendMess = new Message();
+                addFriendMess.setSender(name);
+                addFriendMess.setContent(newFriend.trim());
+                addFriendMess.setMessageType(MessageType.ADD_NEW_FRIEND);
+                try {
+                    YychatClientConnection.send(addFriendMess);
+                } catch (IOException ex) {
+                    ex.printStackTrace();
+                }
+            }
+            return;
+        }
+
         CardLayout cl = (CardLayout) this.getContentPane().getLayout();
         if (e.getSource() == myFriendButton2) {
             cl.show(this.getContentPane(), "card1");
@@ -221,6 +250,7 @@ public class FriendList extends JFrame implements ActionListener, MouseListener 
 
     /**
      * 实验 9：双击好友标签，打开与该好友的聊天窗口。
+     * 实验 23：添加好友按钮的事件处理。
      */
     @Override
     public void mouseClicked(MouseEvent e) {

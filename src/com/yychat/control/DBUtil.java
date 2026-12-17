@@ -16,6 +16,7 @@ import java.sql.Statement;
  * 实验 20：把连接和登录验证数据库代码封装到 DBUtil。
  * 实验 21：从 userrelation 表查询好友列表。
  * 实验 22：查询用户名是否存在，并向 user 表注册新用户。
+ * 实验 23：查询并写入好友关系。
  *
  * 默认连接 MySQL 的 yychat2022s 数据库；如果本机没有启动 MySQL，
  * 会自动回退到项目目录下的 H2 文件数据库（data/yychat），便于直接运行。
@@ -240,6 +241,46 @@ public final class DBUtil {
         try (PreparedStatement psmt = getConnection().prepareStatement(userInsertStr)) {
             psmt.setString(1, userName);
             psmt.setString(2, password);
+            count = psmt.executeUpdate();
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return count;
+    }
+
+    /**
+     * 实验 23：查询 sender 是否已经把 newFriend 加为指定关系（1=好友）。
+     */
+    public static synchronized boolean seekFriend(String sender, String newFriend, int friendType) {
+        boolean seekSuccess = false;
+        String userrelation_queryStr =
+                "select * from userrelation where masteruser=? and slaveuser=? and relation=?";
+        try (PreparedStatement psmt = getConnection().prepareStatement(userrelation_queryStr)) {
+            psmt.setString(1, sender);
+            psmt.setString(2, newFriend);
+            psmt.setInt(3, friendType);
+            try (ResultSet rs = psmt.executeQuery()) {
+                seekSuccess = rs.next();
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return seekSuccess;
+    }
+
+    /**
+     * 实验 23：把好友关系写入 userrelation 表。
+     *
+     * @return 成功插入的记录数，失败返回 0
+     */
+    public static synchronized int insertIntoFriend(String sender, String newFriend, int friendType) {
+        int count = 0;
+        String userrelation_insertIntoStr =
+                "insert into userrelation(masteruser,slaveuser,relation) values(?,?,?)";
+        try (PreparedStatement psmt = getConnection().prepareStatement(userrelation_insertIntoStr)) {
+            psmt.setString(1, sender);
+            psmt.setString(2, newFriend);
+            psmt.setInt(3, friendType);
             count = psmt.executeUpdate();
         } catch (SQLException e) {
             e.printStackTrace();

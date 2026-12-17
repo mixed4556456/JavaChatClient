@@ -17,4 +17,9 @@ public interface MessageType {
     // 实验 22：用户注册成功 / 失败（用户名重复等）
     String USER_REGISTER_SUCCESS = "8";
     String USER_REGISTER_FAILURE = "9";
+    // 实验 23：添加好友请求及三种结果
+    String ADD_NEW_FRIEND = "10";
+    String ADD_NEW_FRIEND_FAILURE_NO_USER = "11";
+    String ADD_NEW_FRIEND_FAILURE_ALREADY_FRIEND = "12";
+    String ADD_NEW_FRIEND_SUCCESS = "13";
 }

@@ -156,6 +156,29 @@ public class ServerReceiverThread extends Thread {
                     System.out.println("通知用户 " + onlineUser + " 失败：" + e.getMessage());
                 }
             }
+        } else if (MessageType.ADD_NEW_FRIEND.equals(mess.getMessageType())) {
+            // 实验 23：添加新好友
+            String sender = mess.getSender();
+            String newFriend = mess.getContent() == null ? "" : mess.getContent().trim();
+            Message response = new Message();
+            response.setSender(sender);
+            response.setReceiver(sender);
+
+            if (!DBUtil.seekUser(newFriend)) {
+                response.setMessageType(MessageType.ADD_NEW_FRIEND_FAILURE_NO_USER);
+            } else if (sender.equals(newFriend) || DBUtil.seekFriend(sender, newFriend, 1)) {
+                response.setMessageType(MessageType.ADD_NEW_FRIEND_FAILURE_ALREADY_FRIEND);
+            } else if (DBUtil.insertIntoFriend(sender, newFriend, 1) > 0) {
+                // 双向建立好友关系，方便双方互相看到并聊天
+                if (!DBUtil.seekFriend(newFriend, sender, 1)) {
+                    DBUtil.insertIntoFriend(newFriend, sender, 1);
+                }
+                response.setContent(DBUtil.seekAllFriend(sender, 1));
+                response.setMessageType(MessageType.ADD_NEW_FRIEND_SUCCESS);
+            } else {
+                response.setMessageType(MessageType.ADD_NEW_FRIEND_FAILURE_ALREADY_FRIEND);
+            }
+            YychatServer.sendMessage(sender, response);
         }
     }
 
