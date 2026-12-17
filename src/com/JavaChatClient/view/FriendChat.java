@@ -93,8 +93,12 @@ public class FriendChat extends JFrame implements ActionListener {
 
     /**
      * 实验 16：把服务器转发来的消息显示在聊天窗口中。
+     * 实验 24：在消息上方显示服务器设置的发送时间。
      */
     public void append(Message mess) {
+        if (mess.getSendTime() != null) {
+            jta.append(mess.getSendTime().toString() + "\r\n");
+        }
         jta.append(mess.getSender() + " 对你说：" + mess.getContent() + "\r\n");
     }
 }

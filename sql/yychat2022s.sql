@@ -1,5 +1,6 @@
 -- 实验 19：YYchat 数据库和 user 表
 -- 实验 21：userrelation 用户关系表（relation=1 好友，relation=0 陌生人）
+-- 实验 24：message 聊天消息表
 CREATE DATABASE IF NOT EXISTS yychat2022s
     DEFAULT CHARACTER SET utf8mb4
     COLLATE utf8mb4_general_ci;
@@ -35,3 +36,12 @@ CREATE TABLE IF NOT EXISTS userrelation (
 INSERT IGNORE INTO userrelation (masteruser, slaveuser, relation) VALUES
     ('pdh', '大海', 1),
     ('pdh', '蓝天', 1);
+
+CREATE TABLE IF NOT EXISTS message (
+    id INT(11) NOT NULL AUTO_INCREMENT,
+    sender VARCHAR(20) DEFAULT NULL,
+    receiver VARCHAR(20) DEFAULT NULL,
+    content VARCHAR(255) DEFAULT NULL,
+    sendtime TIMESTAMP NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

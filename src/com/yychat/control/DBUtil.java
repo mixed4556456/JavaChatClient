@@ -9,6 +9,9 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.sql.Timestamp;
+import java.util.Date;
+import com.yychat.model.Message;
 
 /**
  * 数据库工具类。
@@ -17,6 +20,7 @@ import java.sql.Statement;
  * 实验 21：从 userrelation 表查询好友列表。
  * 实验 22：查询用户名是否存在，并向 user 表注册新用户。
  * 实验 23：查询并写入好友关系。
+ * 实验 24：把聊天消息保存到 message 表。
  *
  * 默认连接 MySQL 的 yychat2022s 数据库；如果本机没有启动 MySQL，
  * 会自动回退到项目目录下的 H2 文件数据库（data/yychat），便于直接运行。
@@ -146,6 +150,15 @@ public final class DBUtil {
                     + "CONSTRAINT uk_userrelation UNIQUE (masteruser, slaveuser, relation),"
                     + "CONSTRAINT fk_userrelation_master FOREIGN KEY (masteruser) REFERENCES user(username),"
                     + "CONSTRAINT fk_userrelation_slave FOREIGN KEY (slaveuser) REFERENCES user(username)"
+                    + ")");
+            // 实验 24：聊天消息表
+            st.execute("CREATE TABLE IF NOT EXISTS message ("
+                    + "id INT NOT NULL AUTO_INCREMENT,"
+                    + "sender VARCHAR(20),"
+                    + "receiver VARCHAR(20),"
+                    + "content VARCHAR(255),"
+                    + "sendtime TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,"
+                    + "PRIMARY KEY (id)"
                     + ")");
         }
     }
@@ -286,6 +299,28 @@ public final class DBUtil {
             e.printStackTrace();
         }
         return count;
+    }
+
+    /**
+     * 实验 24：把聊天消息保存到 message 表。
+     */
+    public static synchronized void saveMessage(Message mess) {
+        String message_insertIntoStr =
+                "insert into message(sender,receiver,content,sendtime) values(?,?,?,?)";
+        Date sendTime = mess.getSendTime();
+        if (sendTime == null) {
+            sendTime = new Date();
+            mess.setSendTime(sendTime);
+        }
+        try (PreparedStatement psmt = getConnection().prepareStatement(message_insertIntoStr)) {
+            psmt.setString(1, mess.getSender());
+            psmt.setString(2, mess.getReceiver());
+            psmt.setString(3, mess.getContent());
+            psmt.setTimestamp(4, new Timestamp(sendTime.getTime()));
+            psmt.executeUpdate();
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
     }
 
     public static synchronized boolean loginValidate(String userName, String password) {

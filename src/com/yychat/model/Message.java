@@ -1,9 +1,11 @@
 package com.yychat.model;
 
 import java.io.Serializable;
+import java.util.Date;
 
 /**
  * 实验 14：服务器和客户端之间传递的消息对象。
+ * 实验 24：增加消息发送时间 sendTime。
  */
 public class Message implements Serializable, MessageType {
     private static final long serialVersionUID = 1L;
@@ -13,6 +15,8 @@ public class Message implements Serializable, MessageType {
     private String sender;
     private String receiver;
     private String content;
+    // 实验 24：服务器发送消息时写入发送时间
+    private Date sendTime;
 
     public Message() {
     }
@@ -51,5 +55,13 @@ public class Message implements Serializable, MessageType {
 
     public void setContent(String content) {
         this.content = content;
+    }
+
+    public Date getSendTime() {
+        return sendTime;
+    }
+
+    public void setSendTime(Date sendTime) {
+        this.sendTime = sendTime;
     }
 }

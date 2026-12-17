@@ -19,6 +19,7 @@ import com.yychat.model.UserType;
  * 实验 19：登录密码从数据库 user 表中查询。
  * 实验 21：登录成功后从数据库读取好友列表并返回给客户端。
  * 实验 22：根据 User.userType 处理新用户注册。
+ * 实验 24：保存聊天消息并带上发送时间转发。
  */
 public class ServerReceiverThread extends Thread {
     private final Socket socket;
@@ -118,6 +119,10 @@ public class ServerReceiverThread extends Thread {
         if (MessageType.COMMON_CHAT_MESSAGE.equals(mess.getMessageType())) {
             String receiver = mess.getReceiver();
             System.out.println(mess.getSender() + " 对 " + receiver + " 说：" + mess.getContent());
+
+            // 实验 24：以服务器时间为准，先保存聊天消息，再转发给接收方
+            mess.setSendTime(new java.util.Date());
+            DBUtil.saveMessage(mess);
 
             // 实验 16：从 hmOut 取出接收方的输出流，在同一个对象流上转发
             ObjectOutputStream receiverOut = YychatServer.hmOut.get(receiver);
