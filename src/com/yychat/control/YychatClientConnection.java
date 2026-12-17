@@ -39,29 +39,39 @@ public class YychatClientConnection {
     }
 
     /**
-     * 实验 13：把登录用户对象发送给服务器。
-     * 实验 14：等待服务器返回登录验证结果，返回 true 表示密码正确。
+     * 实验 21：登录并返回服务器发送的 Message。
+     * 消息 type 表示登录成功或失败，content 保存全部好友名字。
      */
-    public static boolean loginValidate(User user) {
+    public static synchronized Message loginValidate1(User user) {
+        Message response = null;
         try {
             connect();
             out.writeObject(user);
             out.flush();
             // 必须先把 User 发出去，服务器才会创建输出流，此时再创建输入流不会死锁
             in = new ObjectInputStream(S.getInputStream());
-            Message response = (Message) in.readObject();
+            response = (Message) in.readObject();
             if (MessageType.LOGIN_VALIDATE_SUCCESS.equals(response.getMessageType())) {
                 // 实验 16：登录成功后启动客户端接收线程
                 new ClientReceiverThread(S).start();
-                return true;
+            } else {
+                close();
             }
-            close();
-            return false;
         } catch (IOException | ClassNotFoundException e) {
             e.printStackTrace();
             close();
-            return false;
         }
+        return response;
+    }
+
+    /**
+     * 实验 13：把登录用户对象发送给服务器。
+     * 实验 14：等待服务器返回登录验证结果，返回 true 表示密码正确。
+     */
+    public static boolean loginValidate(User user) {
+        Message response = loginValidate1(user);
+        return response != null
+                && MessageType.LOGIN_VALIDATE_SUCCESS.equals(response.getMessageType());
     }
 
     /**

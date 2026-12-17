@@ -16,6 +16,7 @@ import com.yychat.model.User;
  * 实验 14：验证密码并把登录结果 Message 发送回客户端。
  * 实验 16：把聊天消息转发给接收方。
  * 实验 19：登录密码从数据库 user 表中查询。
+ * 实验 21：登录成功后从数据库读取好友列表并返回给客户端。
  */
 public class ServerReceiverThread extends Thread {
     private final Socket socket;
@@ -61,6 +62,8 @@ public class ServerReceiverThread extends Thread {
             YychatServer.hmOut.put(currentUser, out);
 
             response.setMessageType(MessageType.LOGIN_VALIDATE_SUCCESS);
+            // 实验 21：登录成功后把该用户的所有好友名字写入 content
+            response.setContent(DBUtil.seekAllFriend(currentUser, 1));
             out.writeObject(response);
             out.flush();
 

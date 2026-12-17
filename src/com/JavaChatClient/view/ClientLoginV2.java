@@ -87,6 +87,7 @@ public class ClientLoginV2 extends JFrame implements ActionListener {
 
     /**
      * 实验 7：点击登录按钮，读取 YY 号码，打开好友列表并关闭登录窗口。
+     * 实验 21：根据数据库返回的好友名字动态生成好友列表。
      */
     @Override
     public void actionPerformed(ActionEvent e) {
@@ -99,9 +100,13 @@ public class ClientLoginV2 extends JFrame implements ActionListener {
             // 实验 12/13：把用户名和密码封装成 User 发送给服务器
             String password = new String(jpf.getPassword()).trim();
             User user = new User(name, password);
-            if (YychatClientConnection.loginValidate(user)) {
+            // 实验 21：登录验证消息的 content 保存数据库中的全部好友名字
+            Message mess = YychatClientConnection.loginValidate1(user);
+            if (mess != null
+                    && MessageType.LOGIN_VALIDATE_SUCCESS.equals(mess.getMessageType())) {
+                String allFriend = mess.getContent();
                 // 实验 17：创建好友列表后保存到 HashMap，并请求在线好友名单
-                FriendList friendList = new FriendList(name);
+                FriendList friendList = new FriendList(name, allFriend);
                 hmFriendList.put(name, friendList);
                 sendOnlineFriendRequest(name);
                 this.dispose();

@@ -14,6 +14,7 @@ import java.sql.Statement;
  * 数据库工具类。
  * 实验 19：查询 user 表验证登录。
  * 实验 20：把连接和登录验证数据库代码封装到 DBUtil。
+ * 实验 21：从 userrelation 表查询好友列表。
  *
  * 默认连接 MySQL 的 yychat2022s 数据库；如果本机没有启动 MySQL，
  * 会自动回退到项目目录下的 H2 文件数据库（data/yychat），便于直接运行。
@@ -133,6 +134,17 @@ public final class DBUtil {
                     + "PRIMARY KEY (id),"
                     + "CONSTRAINT uk_user_username UNIQUE (username)"
                     + ")");
+            // 实验 21：用户关系表，relation=1 表示好友，relation=0 表示陌生人
+            st.execute("CREATE TABLE IF NOT EXISTS userrelation ("
+                    + "id INT NOT NULL AUTO_INCREMENT,"
+                    + "masteruser VARCHAR(20),"
+                    + "slaveuser VARCHAR(20),"
+                    + "relation INT NOT NULL,"
+                    + "PRIMARY KEY (id),"
+                    + "CONSTRAINT uk_userrelation UNIQUE (masteruser, slaveuser, relation),"
+                    + "CONSTRAINT fk_userrelation_master FOREIGN KEY (masteruser) REFERENCES user(username),"
+                    + "CONSTRAINT fk_userrelation_slave FOREIGN KEY (slaveuser) REFERENCES user(username)"
+                    + ")");
         }
     }
 
@@ -161,6 +173,42 @@ public final class DBUtil {
             }
             psmt.executeBatch();
         }
+        // 实验 21：为示例用户 pdh 添加两个好友
+        String insertRelation = "insert into userrelation(masteruser,slaveuser,relation) values(?,?,?)";
+        try (PreparedStatement psmt = conn.prepareStatement(insertRelation)) {
+            psmt.setString(1, "pdh");
+            psmt.setString(2, "大海");
+            psmt.setInt(3, 1);
+            psmt.addBatch();
+            psmt.setString(1, "pdh");
+            psmt.setString(2, "蓝天");
+            psmt.setInt(3, 1);
+            psmt.addBatch();
+            psmt.executeBatch();
+        }
+    }
+
+    /**
+     * 实验 21：从 userrelation 表查询某个用户的全部好友名字。
+     * 返回格式与课程一致：每个名字前面有一个空格，例如 " 大海 蓝天"。
+     */
+    public static synchronized String seekAllFriend(String userName, int friendType) {
+        String allFriend = "";
+        String userrelation_queryStr =
+                "select slaveuser from userrelation where masteruser=? and relation=?";
+        try (PreparedStatement psmt = getConnection().prepareStatement(userrelation_queryStr)) {
+            psmt.setString(1, userName);
+            psmt.setInt(2, friendType);
+            try (ResultSet rs = psmt.executeQuery()) {
+                while (rs.next()) {
+                    allFriend = allFriend + " " + rs.getString(1);
+                }
+            }
+            System.out.println(userName + " 全部好友：" + allFriend);
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return allFriend;
     }
 
     public static synchronized boolean loginValidate(String userName, String password) {
