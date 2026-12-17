@@ -5,6 +5,7 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import javax.swing.*;
 import com.yychat.control.YychatClientConnection;
+import com.yychat.model.User;
 
 public class ClientLoginV2 extends JFrame implements ActionListener {
     JLabel j1;// 定义标签组件
@@ -89,10 +90,15 @@ public class ClientLoginV2 extends JFrame implements ActionListener {
                 JOptionPane.showMessageDialog(this, "请输入YY号码！");
                 return;
             }
-            // 实验 12：点击登录按钮后连接服务器
-            new YychatClientConnection();
-            new FriendList(name);
-            this.dispose();
+            // 实验 12/13：把用户名和密码封装成 User 发送给服务器
+            String password = new String(jpf.getPassword()).trim();
+            User user = new User(name, password);
+            if (YychatClientConnection.loginValidate(user)) {
+                new FriendList(name);
+                this.dispose();
+            } else {
+                JOptionPane.showMessageDialog(this, "连接服务器失败，请稍后再试！");
+            }
         }
     }
 

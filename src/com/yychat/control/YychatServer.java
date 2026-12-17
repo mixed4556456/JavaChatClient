@@ -41,7 +41,8 @@ public class YychatServer {
             try {
                 Socket socket = serverSocket.accept();
                 System.out.println("客户端连接成功：" + socket);
-                socket.close();
+                // 实验 13：每个客户端连接由独立的接收线程处理
+                new ServerReceiverThread(socket).start();
             } catch (IOException e) {
                 if (running) {
                     e.printStackTrace();
