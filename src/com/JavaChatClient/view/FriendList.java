@@ -1,10 +1,14 @@
 package com.JavaChatClient.view;
 
 import java.awt.*;          // BorderLayout / GridLayout / CardLayout 在这里
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+import java.awt.event.MouseEvent;
+import java.awt.event.MouseListener;
 import javax.swing.*;
 
 // 继承 JFrame 作为主窗口
-public class FriendList extends JFrame {
+public class FriendList extends JFrame implements ActionListener, MouseListener {
 
     // ================= 定义卡片 1 (好友面板) 中的组件 =================
     JPanel friendPanel; // 卡片 1 中组件的容器
@@ -55,6 +59,8 @@ public class FriendList extends JFrame {
             
             // 创建标签：显示 "i号好友" 和对应的随机头像，左对齐
             friendLabel[i] = new JLabel(i + "号好友", imageIcon, JLabel.LEFT);
+            // 实验 9：好友标签响应鼠标悬停和双击
+            friendLabel[i].addMouseListener(this);
             
             // 好友图标添加到好友列表面板中
             friendListPanel.add(friendLabel[i]);
@@ -130,9 +136,9 @@ public class FriendList extends JFrame {
 
         // 4. 为卡片切换按钮绑定事件
         //    卡片 1 底部“陌生人” -> 卡片 2
-        myStrangerButton1.addActionListener(e -> cl.show(getContentPane(), "card2"));
+        myStrangerButton1.addActionListener(this);
         //    卡片 2 顶部“我的好友” -> 卡片 1
-        myFriendButton2.addActionListener(e -> cl.show(getContentPane(), "card1"));
+        myFriendButton2.addActionListener(this);
 
         // 设置窗口图标
         this.setIconImage(ImageLoader.load("images/duck2.gif").getImage());
@@ -143,6 +149,53 @@ public class FriendList extends JFrame {
         this.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         this.setLocationRelativeTo(null);
         this.setVisible(true);
+    }
+
+    /**
+     * 实验 6/9：在“我的好友”和“陌生人”两张卡片之间切换。
+     */
+    @Override
+    public void actionPerformed(ActionEvent e) {
+        CardLayout cl = (CardLayout) this.getContentPane().getLayout();
+        if (e.getSource() == myFriendButton2) {
+            cl.show(this.getContentPane(), "card1");
+        }
+        if (e.getSource() == myStrangerButton1) {
+            cl.show(this.getContentPane(), "card2");
+        }
+    }
+
+    /**
+     * 实验 9：双击好友标签，打开与该好友的聊天窗口。
+     */
+    @Override
+    public void mouseClicked(MouseEvent e) {
+        if (e.getClickCount() == 2 && e.getSource() instanceof JLabel label) {
+            String toName = label.getText();
+            new FriendChat(name + " to " + toName);
+        }
+    }
+
+    @Override
+    public void mouseEntered(MouseEvent e) {
+        if (e.getSource() instanceof JLabel label) {
+            label.setForeground(Color.red); // 鼠标进入时好友名字变为红色
+        }
+    }
+
+    @Override
+    public void mouseExited(MouseEvent e) {
+        if (e.getSource() instanceof JLabel label) {
+            label.setForeground(Color.blue); // 鼠标离开时好友名字变为蓝色
+        }
+    }
+
+    @Override
+    public void mousePressed(MouseEvent e) {
+    }
+
+    @Override
+    public void mouseReleased(MouseEvent e) {
     }
 
     public static void main(String[] args) {

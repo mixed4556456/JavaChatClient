@@ -21,6 +21,17 @@ public class FriendChat extends JFrame implements ActionListener {
     JButton jb;
 
     public FriendChat() {
+        this("聊天界面", false);
+    }
+
+    /**
+     * 实验 9：由好友列表双击打开，形参格式为“发送者 to 接收者”。
+     */
+    public FriendChat(String oneToAnother) {
+        this(oneToAnother, true);
+    }
+
+    private FriendChat(String title, boolean appendSuffix) {
         jta = new JTextArea();// 多行文本框
         jta.setForeground(Color.red);
         jsp = new JScrollPane(jta);
@@ -38,8 +49,9 @@ public class FriendChat extends JFrame implements ActionListener {
 
         this.setSize(350, 250);
         this.setLocationRelativeTo(null);
-        this.setDefaultCloseOperation(EXIT_ON_CLOSE);
-        this.setTitle("聊天界面");
+        // 实验 9：关闭聊天窗口时不能退出整个客户端，主窗口要继续保留
+        this.setDefaultCloseOperation(DISPOSE_ON_CLOSE);
+        this.setTitle(appendSuffix ? title + " 的聊天界面" : title);
         this.setIconImage(ImageLoader.load("images/duck2.gif").getImage());
         this.setVisible(true);
     }
