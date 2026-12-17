@@ -1,27 +1,43 @@
 package com.yychat.control;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Paths;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Statement;
 
 /**
  * 数据库工具类。
- * 实验 19：使用 MySQL 的 user 表验证用户名和密码。
+ * 实验 19：查询 user 表验证登录。
+ * 实验 20：把连接和登录验证数据库代码封装到 DBUtil。
+ *
+ * 默认连接 MySQL 的 yychat2022s 数据库；如果本机没有启动 MySQL，
+ * 会自动回退到项目目录下的 H2 文件数据库（data/yychat），便于直接运行。
  */
 public final class DBUtil {
-    private static final String DEFAULT_DRIVER = "com.mysql.cj.jdbc.Driver";
-    private static final String DEFAULT_URL =
+    public static final String MYSQL_DRIVER = "com.mysql.cj.jdbc.Driver";
+    public static final String H2_DRIVER = "org.h2.Driver";
+    public static final String MYSQL_URL =
             "jdbc:mysql://127.0.0.1:3306/yychat2022s?useUnicode=true&characterEncoding=utf-8"
-                    + "&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai";
-    private static final String DEFAULT_USER = "root";
-    private static final String DEFAULT_PASSWORD = "";
+                    + "&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai"
+                    + "&connectTimeout=3000";
+    public static final String H2_URL =
+            "jdbc:h2:file:./data/yychat;MODE=MySQL;NON_KEYWORDS=USER;DATABASE_TO_LOWER=TRUE";
 
-    private static String driver = System.getProperty("yychat.db.driver", DEFAULT_DRIVER);
-    private static String url = System.getProperty("yychat.db.url", DEFAULT_URL);
-    private static String user = System.getProperty("yychat.db.user", DEFAULT_USER);
-    private static String password = System.getProperty("yychat.db.password", DEFAULT_PASSWORD);
+    public static String dbUrl = System.getProperty("yychat.db.url", MYSQL_URL);
+    public static String dbUsername = System.getProperty("yychat.db.user", "root");
+    public static String dbPassword = System.getProperty("yychat.db.password", "");
+    public static String dbDriver = System.getProperty("yychat.db.driver", MYSQL_DRIVER);
+
+    public static Connection conn;
+
+    private static boolean explicitConfig = System.getProperty("yychat.db.url") != null;
+    private static boolean fallbackTried;
+    private static boolean usingFallback;
     private static String loadedDriver;
 
     private DBUtil() {
@@ -31,42 +47,144 @@ public final class DBUtil {
      * 测试或本地运行时可以指定数据库连接参数。
      */
     public static synchronized void configure(String url, String user, String password, String driver) {
-        DBUtil.url = url;
-        DBUtil.user = user;
-        DBUtil.password = password;
-        DBUtil.driver = driver;
+        dbUrl = url;
+        dbUsername = user;
+        dbPassword = password;
+        dbDriver = driver;
+        explicitConfig = true;
+        fallbackTried = false;
+        usingFallback = false;
         loadedDriver = null;
+        closeConnection();
     }
 
     private static void loadDriver() throws SQLException {
-        if (driver.equals(loadedDriver)) {
+        if (dbDriver.equals(loadedDriver)) {
             return;
         }
         try {
-            Class.forName(driver);
-            loadedDriver = driver;
+            Class.forName(dbDriver);
+            loadedDriver = dbDriver;
         } catch (ClassNotFoundException e) {
-            throw new SQLException("找不到数据库驱动：" + driver, e);
+            throw new SQLException("找不到数据库驱动：" + dbDriver, e);
         }
     }
 
-    public static Connection getConnection() throws SQLException {
+    public static synchronized Connection getConnection() throws SQLException {
+        if (conn != null) {
+            try {
+                if (!conn.isClosed()) {
+                    return conn;
+                }
+            } catch (SQLException ignored) {
+            }
+        }
+        try {
+            return connect();
+        } catch (SQLException primaryFailure) {
+            // 没有配置数据库地址时，MySQL 不可用则回退到 H2 文件数据库
+            if (explicitConfig || fallbackTried) {
+                throw primaryFailure;
+            }
+            fallbackTried = true;
+            usingFallback = true;
+            dbDriver = H2_DRIVER;
+            dbUrl = H2_URL;
+            dbUsername = "sa";
+            dbPassword = "";
+            loadedDriver = null;
+            try {
+                Files.createDirectories(Paths.get("data"));
+            } catch (IOException e) {
+                throw new SQLException("无法创建 data 目录", e);
+            }
+            System.out.println("MySQL 连接失败，改用 H2 本地数据库：" + dbUrl);
+            return connect();
+        }
+    }
+
+    private static Connection connect() throws SQLException {
         loadDriver();
-        return DriverManager.getConnection(url, user, password);
+        conn = DriverManager.getConnection(dbUrl, dbUsername, dbPassword);
+        initSchema();
+        if (isH2()) {
+            seedH2IfEmpty();
+        }
+        return conn;
+    }
+
+    public static boolean isUsingFallback() {
+        return usingFallback;
+    }
+
+    private static boolean isH2() {
+        return dbUrl != null && dbUrl.startsWith("jdbc:h2:");
     }
 
     /**
-     * 实验 19：SELECT * FROM user WHERE username=? AND password=?
+     * 自动创建实验所需的数据表；已经存在时不会重复创建。
      */
-    public static boolean loginValidate(String userName, String password) throws SQLException {
-        String sql = "select * from user where username=? and password=?";
-        try (Connection conn = getConnection();
-             PreparedStatement psmt = conn.prepareStatement(sql)) {
+    private static void initSchema() throws SQLException {
+        try (Statement st = conn.createStatement()) {
+            st.execute("CREATE TABLE IF NOT EXISTS user ("
+                    + "id INT NOT NULL AUTO_INCREMENT,"
+                    + "username VARCHAR(20),"
+                    + "password VARCHAR(20),"
+                    + "PRIMARY KEY (id),"
+                    + "CONSTRAINT uk_user_username UNIQUE (username)"
+                    + ")");
+        }
+    }
+
+    /**
+     * H2 回退库里放入课程示例账号，保证没有 MySQL 时也能直接登录测试。
+     */
+    private static void seedH2IfEmpty() throws SQLException {
+        try (PreparedStatement count = conn.prepareStatement("select count(*) from user");
+             ResultSet rs = count.executeQuery()) {
+            if (rs.next() && rs.getInt(1) > 0) {
+                return;
+            }
+        }
+        String insert = "insert into user(username,password) values(?,?)";
+        try (PreparedStatement psmt = conn.prepareStatement(insert)) {
+            String[][] users = {
+                    {"pdh", "123456"},
+                    {"大海", "你好"},
+                    {"蓝天", "123"},
+                    {"白云", "123"}
+            };
+            for (String[] user : users) {
+                psmt.setString(1, user[0]);
+                psmt.setString(2, user[1]);
+                psmt.addBatch();
+            }
+            psmt.executeBatch();
+        }
+    }
+
+    public static synchronized boolean loginValidate(String userName, String password) {
+        boolean loginSuccess = false;
+        String userQueryStr = "select * from user where username=? and password=?";
+        try (PreparedStatement psmt = getConnection().prepareStatement(userQueryStr)) {
             psmt.setString(1, userName);
             psmt.setString(2, password);
             try (ResultSet rs = psmt.executeQuery()) {
-                return rs.next();
+                loginSuccess = rs.next();
             }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return loginSuccess;
+    }
+
+    public static synchronized void closeConnection() {
+        if (conn != null) {
+            try {
+                conn.close();
+            } catch (SQLException ignored) {
+            }
+            conn = null;
         }
     }
 }

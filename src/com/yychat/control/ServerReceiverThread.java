@@ -6,7 +6,6 @@ import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.net.Socket;
 import java.net.SocketException;
-import java.sql.SQLException;
 import com.yychat.model.Message;
 import com.yychat.model.MessageType;
 import com.yychat.model.User;
@@ -47,13 +46,8 @@ public class ServerReceiverThread extends Thread {
             out.flush();
 
             Message response = new Message();
-            boolean loginSuccess = false;
-            try {
-                // 实验 19：改为查询数据库 user 表验证用户名和密码
-                loginSuccess = DBUtil.loginValidate(user.getUserName(), user.getPassword());
-            } catch (SQLException e) {
-                e.printStackTrace();
-            }
+            // 实验 19/20：调用 DBUtil 查询数据库 user 表验证用户名和密码
+            boolean loginSuccess = DBUtil.loginValidate(user.getUserName(), user.getPassword());
             if (!loginSuccess) {
                 response.setMessageType(MessageType.LOGIN_VALIDATE_FAILURE);
                 out.writeObject(response);
