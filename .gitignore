@@ -8,6 +8,11 @@ build/
 target/
 *.class
 
+# ===== 本地数据库文件（H2 回退模式） =====
+data/
+*.mv.db
+*.trace.db
+
 # ===== IDE / 编辑器 =====
 .idea/
 *.iml

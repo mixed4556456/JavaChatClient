@@ -6,6 +6,7 @@ import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.net.Socket;
 import java.net.SocketException;
+import java.sql.SQLException;
 import com.yychat.model.Message;
 import com.yychat.model.MessageType;
 import com.yychat.model.User;
@@ -15,6 +16,7 @@ import com.yychat.model.User;
  * 实验 13：读取客户端发送的 User 对象并打印。
  * 实验 14：验证密码并把登录结果 Message 发送回客户端。
  * 实验 16：把聊天消息转发给接收方。
+ * 实验 19：登录密码从数据库 user 表中查询。
  */
 public class ServerReceiverThread extends Thread {
     private final Socket socket;
@@ -45,7 +47,14 @@ public class ServerReceiverThread extends Thread {
             out.flush();
 
             Message response = new Message();
-            if (!"123456".equals(user.getPassword())) {
+            boolean loginSuccess = false;
+            try {
+                // 实验 19：改为查询数据库 user 表验证用户名和密码
+                loginSuccess = DBUtil.loginValidate(user.getUserName(), user.getPassword());
+            } catch (SQLException e) {
+                e.printStackTrace();
+            }
+            if (!loginSuccess) {
                 response.setMessageType(MessageType.LOGIN_VALIDATE_FAILURE);
                 out.writeObject(response);
                 out.flush();

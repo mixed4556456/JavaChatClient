@@ -63,9 +63,11 @@ public class FriendList extends JFrame implements ActionListener, MouseListener 
             
             // 创建标签：显示 "i号好友" 和对应的固定头像，左对齐
             friendLabel[i] = new JLabel(i + "号好友", imageIcon, JLabel.LEFT);
-            if (!name.equals(String.valueOf(i))) {
-                friendLabel[i].setEnabled(false);
-            }
+            // 实验 19：数据库用户名为非数字，暂时取消按编号激活自己的图标
+            // if (!name.equals(String.valueOf(i))) {
+            //     friendLabel[i].setEnabled(false);
+            // }
+            friendLabel[i].setEnabled(false);
             // 实验 9：好友标签响应鼠标悬停和双击
             friendLabel[i].addMouseListener(this);
             
@@ -189,35 +191,35 @@ public class FriendList extends JFrame implements ActionListener, MouseListener 
      * 当前版本好友名字是数字编号。
      */
     public void activeOnLineFriendIcon(Message mess) {
-        String onlineFriend = mess.getContent();
-        if (onlineFriend == null) {
-            return;
-        }
-        String[] onlineFriendName = onlineFriend.split(" ");
-        for (int i = 1; i < onlineFriendName.length; i++) {
-            try {
-                int index = Integer.parseInt(onlineFriendName[i].trim());
-                if (index >= 0 && index < friendLabel.length) {
-                    friendLabel[index].setEnabled(true);
-                }
-            } catch (NumberFormatException ignored) {
-                // 非数字用户名在本阶段暂不处理
-            }
-        }
+        // 实验 19：用户名为数据库中的字符串，在线图标激活代码暂时注释掉
+        // String onlineFriend = mess.getContent();
+        // if (onlineFriend == null) {
+        //     return;
+        // }
+        // String[] onlineFriendName = onlineFriend.split(" ");
+        // for (int i = 1; i < onlineFriendName.length; i++) {
+        //     try {
+        //         int index = Integer.parseInt(onlineFriendName[i].trim());
+        //         if (index >= 0 && index < friendLabel.length) {
+        //             friendLabel[index].setEnabled(true);
+        //         }
+        //     } catch (NumberFormatException ignored) {
+        //     }
+        // }
     }
 
     /**
      * 实验 18：有新的用户上线时，激活其好友图标。
      */
     public void activeNewOnLineFriendIcon(String newOnlineFriend) {
-        try {
-            int index = Integer.parseInt(newOnlineFriend.trim());
-            if (index >= 0 && index < friendLabel.length) {
-                friendLabel[index].setEnabled(true);
-            }
-        } catch (NumberFormatException ignored) {
-            // 非数字用户名在本阶段暂不处理
-        }
+        // 实验 19：用户名为数据库中的字符串，新上线图标激活代码暂时注释掉
+        // try {
+        //     int index = Integer.parseInt(newOnlineFriend.trim());
+        //     if (index >= 0 && index < friendLabel.length) {
+        //         friendLabel[index].setEnabled(true);
+        //     }
+        // } catch (NumberFormatException ignored) {
+        // }
     }
 
     /**
