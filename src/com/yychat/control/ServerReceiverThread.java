@@ -14,9 +14,13 @@ import com.yychat.model.User;
  * 服务器端为每个客户端创建的接收线程。
  * 实验 13：读取客户端发送的 User 对象并打印。
  * 实验 14：验证密码并把登录结果 Message 发送回客户端。
+ * 实验 16：把聊天消息转发给接收方。
  */
 public class ServerReceiverThread extends Thread {
     private final Socket socket;
+    private ObjectInputStream in;
+    private ObjectOutputStream out;
+    private String currentUser;
 
     public ServerReceiverThread(Socket socket) {
         this.socket = socket;
@@ -26,41 +30,84 @@ public class ServerReceiverThread extends Thread {
 
     @Override
     public void run() {
-        try (ObjectInputStream in = new ObjectInputStream(socket.getInputStream());
-             ObjectOutputStream out = new ObjectOutputStream(socket.getOutputStream())) {
+        try {
+            in = new ObjectInputStream(socket.getInputStream());
             Object first = in.readObject();
-            if (!(first instanceof User user)) {
+            if (!(first instanceof User)) {
                 return;
             }
+            User user = (User) first;
             System.out.println("收到登录请求：用户名=" + user.getUserName()
                     + "，密码=" + user.getPassword());
 
+            // 收到 User 之后再创建输出流，避免客户端和服务器同时等待对方的流头
+            out = new ObjectOutputStream(socket.getOutputStream());
+            out.flush();
+
             Message response = new Message();
-            if ("123456".equals(user.getPassword())) {
-                response.setMessageType(MessageType.LOGIN_VALIDATE_SUCCESS);
-                out.writeObject(response);
-                out.flush();
-            } else {
+            if (!"123456".equals(user.getPassword())) {
                 response.setMessageType(MessageType.LOGIN_VALIDATE_FAILURE);
                 out.writeObject(response);
                 out.flush();
-                return; // 登录失败，关闭连接
+                return;
             }
 
-            // 登录成功后连接保持，继续接收后续实验中的 Message 对象
+            currentUser = user.getUserName();
+            // 实验 16：保存在线用户和对应的输出流
+            YychatServer.hmSocket.put(currentUser, socket);
+            YychatServer.hmOut.put(currentUser, out);
+
+            response.setMessageType(MessageType.LOGIN_VALIDATE_SUCCESS);
+            out.writeObject(response);
+            out.flush();
+
+            // 登录成功后连接保持，继续接收客户端消息
             while (true) {
                 Object object = in.readObject();
-                if (object instanceof Message mess
-                        && MessageType.COMMON_CHAT_MESSAGE.equals(mess.getMessageType())) {
-                    // 实验 15：服务器打印收到的聊天消息
-                    System.out.println(mess.getSender() + " 对 " + mess.getReceiver()
-                            + " 说：" + mess.getContent());
+                if (object instanceof Message) {
+                    handleMessage((Message) object);
                 }
             }
         } catch (EOFException | SocketException e) {
             System.out.println("客户端断开连接：" + socket.getPort());
         } catch (IOException | ClassNotFoundException e) {
             e.printStackTrace();
+        } finally {
+            if (currentUser != null) {
+                YychatServer.hmSocket.remove(currentUser, socket);
+                YychatServer.hmOut.remove(currentUser, out);
+            }
+            closeQuietly(out);
+            closeQuietly(in);
+            closeQuietly(socket);
+        }
+    }
+
+    private void handleMessage(Message mess) throws IOException {
+        if (MessageType.COMMON_CHAT_MESSAGE.equals(mess.getMessageType())) {
+            String receiver = mess.getReceiver();
+            System.out.println(mess.getSender() + " 对 " + receiver + " 说：" + mess.getContent());
+
+            // 实验 16：从 hmOut 取出接收方的输出流，在同一个对象流上转发
+            ObjectOutputStream receiverOut = YychatServer.hmOut.get(receiver);
+            if (receiverOut != null && YychatServer.hmSocket.get(receiver) != null) {
+                synchronized (receiverOut) {
+                    receiverOut.writeObject(mess);
+                    receiverOut.flush();
+                    receiverOut.reset();
+                }
+            } else {
+                System.out.println(receiver + " 不在线");
+            }
+        }
+    }
+
+    private static void closeQuietly(AutoCloseable closeable) {
+        if (closeable != null) {
+            try {
+                closeable.close();
+            } catch (Exception ignored) {
+            }
         }
     }
 }

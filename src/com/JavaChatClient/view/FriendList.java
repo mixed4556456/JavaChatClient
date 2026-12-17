@@ -5,6 +5,7 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseListener;
+import java.util.HashMap;
 import javax.swing.*;
 
 // 继承 JFrame 作为主窗口
@@ -32,6 +33,8 @@ public class FriendList extends JFrame implements ActionListener, MouseListener 
 
     // 实验 7：登录成功后传入当前用户的名字
     String name;
+    // 实验 16：保存“当前用户to好友”对应的聊天窗口
+    public static final HashMap<String, FriendChat> hmFriendChat = new HashMap<>();
 
     public FriendList() {
         this("测试用户");
@@ -172,9 +175,24 @@ public class FriendList extends JFrame implements ActionListener, MouseListener 
     public void mouseClicked(MouseEvent e) {
         if (e.getClickCount() == 2 && e.getSource() instanceof JLabel label) {
             String toName = label.getText();
-            // 实验 15：把发送者和接收者分别传给聊天窗口
-            new FriendChat(name, toName);
+            // 实验 15/16：创建聊天窗口并保存到 HashMap 中
+            openChatWindow(toName);
         }
+    }
+
+    /**
+     * 创建或复用与某个好友的聊天窗口。
+     */
+    public FriendChat openChatWindow(String toName) {
+        String key = name + "to" + toName;
+        FriendChat fc = hmFriendChat.get(key);
+        if (fc == null || !fc.isDisplayable()) {
+            fc = new FriendChat(name, toName);
+            hmFriendChat.put(key, fc);
+        } else {
+            fc.toFront();
+        }
+        return fc;
     }
 
     @Override

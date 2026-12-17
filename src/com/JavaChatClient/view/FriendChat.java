@@ -3,6 +3,8 @@ package com.JavaChatClient.view;
 import java.awt.Color;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
 import java.io.IOException;
 import javax.swing.JButton;
 import javax.swing.JFrame;
@@ -53,6 +55,13 @@ public class FriendChat extends JFrame implements ActionListener {
         this.setDefaultCloseOperation(DISPOSE_ON_CLOSE);
         this.setTitle(sender + " to " + receiver + " 的聊天界面");
         this.setIconImage(ImageLoader.load("images/duck2.gif").getImage());
+        // 窗口关闭后从 FriendList 的缓存中移除，避免继续向已关闭窗口追加消息
+        this.addWindowListener(new WindowAdapter() {
+            @Override
+            public void windowClosed(WindowEvent e) {
+                FriendList.hmFriendChat.remove(sender + "to" + receiver, FriendChat.this);
+            }
+        });
         this.setVisible(true);
     }
 
@@ -80,5 +89,12 @@ public class FriendChat extends JFrame implements ActionListener {
             }
             jtf.setText("");
         }
+    }
+
+    /**
+     * 实验 16：把服务器转发来的消息显示在聊天窗口中。
+     */
+    public void append(Message mess) {
+        jta.append(mess.getSender() + " 对你说：" + mess.getContent() + "\r\n");
     }
 }

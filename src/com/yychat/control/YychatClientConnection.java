@@ -51,6 +51,8 @@ public class YychatClientConnection {
             in = new ObjectInputStream(S.getInputStream());
             Message response = (Message) in.readObject();
             if (MessageType.LOGIN_VALIDATE_SUCCESS.equals(response.getMessageType())) {
+                // 实验 16：登录成功后启动客户端接收线程
+                new ClientReceiverThread(S).start();
                 return true;
             }
             close();
