@@ -1,0 +1,76 @@
+package com.yychat.control;
+
+import java.io.IOException;
+import java.net.ServerSocket;
+import java.net.Socket;
+
+/**
+ * YYchat 服务器端核心类。
+ * 实验 11：启动服务器，监听 3456 端口。
+ */
+public class YychatServer {
+    public static final int PORT = 3456;
+
+    private final int port;
+    private ServerSocket serverSocket;
+    private volatile boolean running;
+    private Thread acceptThread;
+
+    public YychatServer() {
+        this(PORT);
+    }
+
+    public YychatServer(int port) {
+        this.port = port;
+    }
+
+    public synchronized void start() throws IOException {
+        if (running) {
+            return;
+        }
+        serverSocket = new ServerSocket(port);
+        running = true;
+        acceptThread = new Thread(this::acceptLoop, "yychat-accept");
+        acceptThread.setDaemon(true);
+        acceptThread.start();
+        System.out.println("服务器启动成功，正在监听 " + serverSocket.getLocalPort() + " 端口");
+    }
+
+    private void acceptLoop() {
+        while (running) {
+            try {
+                Socket socket = serverSocket.accept();
+                System.out.println("客户端连接成功：" + socket);
+                socket.close();
+            } catch (IOException e) {
+                if (running) {
+                    e.printStackTrace();
+                }
+            }
+        }
+    }
+
+    public synchronized void stop() {
+        if (!running) {
+            return;
+        }
+        running = false;
+        try {
+            serverSocket.close();
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
+    public boolean isRunning() {
+        return running;
+    }
+
+    public int getPort() {
+        return serverSocket == null ? port : serverSocket.getLocalPort();
+    }
+
+    public static void main(String[] args) throws IOException {
+        new YychatServer().start();
+    }
+}
