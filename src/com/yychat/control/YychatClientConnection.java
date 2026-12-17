@@ -12,9 +12,12 @@ import com.yychat.model.User;
  * 客户端与服务器的 Socket 连接。
  * 实验 12：点击登录按钮后创建 Socket，连接服务器。
  * 实验 13：发送登录用户对象。
+ * 实验 14：等待服务器返回登录验证结果。
+ * 实验 15：在同一个 Socket 上继续发送聊天消息。
  */
 public class YychatClientConnection {
-    public static Socket socket;
+    // 实验 15：课程使用 static Socket S 保存客户端连接
+    public static Socket S;
     public static ObjectOutputStream out;
     public static ObjectInputStream in;
 
@@ -28,11 +31,11 @@ public class YychatClientConnection {
 
     public static synchronized void connect() throws IOException {
         close();
-        socket = new Socket(getHost(), getPort());
+        S = new Socket(getHost(), getPort());
         // 先创建输出流，登录时立即发送 User；服务端收到 User 后才创建输出流。
-        out = new ObjectOutputStream(socket.getOutputStream());
+        out = new ObjectOutputStream(S.getOutputStream());
         out.flush();
-        System.out.println("客户端连接成功：" + socket);
+        System.out.println("客户端连接成功：" + S);
     }
 
     /**
@@ -45,7 +48,7 @@ public class YychatClientConnection {
             out.writeObject(user);
             out.flush();
             // 必须先把 User 发出去，服务器才会创建输出流，此时再创建输入流不会死锁
-            in = new ObjectInputStream(socket.getInputStream());
+            in = new ObjectInputStream(S.getInputStream());
             Message response = (Message) in.readObject();
             if (MessageType.LOGIN_VALIDATE_SUCCESS.equals(response.getMessageType())) {
                 return true;
@@ -57,6 +60,18 @@ public class YychatClientConnection {
             close();
             return false;
         }
+    }
+
+    /**
+     * 实验 15：在登录成功后保持的对象输出流上发送聊天消息。
+     */
+    public static synchronized void send(Object object) throws IOException {
+        if (out == null) {
+            throw new IOException("尚未连接服务器");
+        }
+        out.writeObject(object);
+        out.flush();
+        out.reset();
     }
 
     public static synchronized void close() {
@@ -74,12 +89,12 @@ public class YychatClientConnection {
             }
             out = null;
         }
-        if (socket != null) {
+        if (S != null) {
             try {
-                socket.close();
+                S.close();
             } catch (IOException ignored) {
             }
-            socket = null;
+            S = null;
         }
     }
 
@@ -92,6 +107,6 @@ public class YychatClientConnection {
     }
 
     public static Socket getSocket() {
-        return socket;
+        return S;
     }
 }

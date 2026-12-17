@@ -172,7 +172,8 @@ public class FriendList extends JFrame implements ActionListener, MouseListener 
     public void mouseClicked(MouseEvent e) {
         if (e.getClickCount() == 2 && e.getSource() instanceof JLabel label) {
             String toName = label.getText();
-            new FriendChat(name + " to " + toName);
+            // 实验 15：把发送者和接收者分别传给聊天窗口
+            new FriendChat(name, toName);
         }
     }
 

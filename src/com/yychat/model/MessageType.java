@@ -6,4 +6,6 @@ package com.yychat.model;
 public interface MessageType {
     String LOGIN_VALIDATE_SUCCESS = "1";
     String LOGIN_VALIDATE_FAILURE = "2";
+    // 实验 15：普通聊天消息
+    String COMMON_CHAT_MESSAGE = "3";
 }

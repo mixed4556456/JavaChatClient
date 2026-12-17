@@ -49,7 +49,13 @@ public class ServerReceiverThread extends Thread {
 
             // 登录成功后连接保持，继续接收后续实验中的 Message 对象
             while (true) {
-                in.readObject();
+                Object object = in.readObject();
+                if (object instanceof Message mess
+                        && MessageType.COMMON_CHAT_MESSAGE.equals(mess.getMessageType())) {
+                    // 实验 15：服务器打印收到的聊天消息
+                    System.out.println(mess.getSender() + " 对 " + mess.getReceiver()
+                            + " 说：" + mess.getContent());
+                }
             }
         } catch (EOFException | SocketException e) {
             System.out.println("客户端断开连接：" + socket.getPort());

@@ -3,35 +3,35 @@ package com.JavaChatClient.view;
 import java.awt.Color;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.io.IOException;
 import javax.swing.JButton;
 import javax.swing.JFrame;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
 import javax.swing.JTextField;
+import com.yychat.control.YychatClientConnection;
+import com.yychat.model.Message;
+import com.yychat.model.MessageType;
 
 /**
  * 实验 8：好友聊天界面。
- * 点击“发送”后，把输入框中的内容追加到聊天显示区域。
+ * 实验 9：由好友列表双击打开，标题显示聊天双方。
+ * 实验 15：点击发送后把 Message 发给服务器。
  */
 public class FriendChat extends JFrame implements ActionListener {
     JTextArea jta;
     JScrollPane jsp;
     JTextField jtf;
     JButton jb;
+    // 实验 15：聊天双方的用户名
+    String sender;
+    String receiver;
 
-    public FriendChat() {
-        this("聊天界面", false);
-    }
+    public FriendChat(String sender, String receiver) {
+        this.sender = sender;
+        this.receiver = receiver;
 
-    /**
-     * 实验 9：由好友列表双击打开，形参格式为“发送者 to 接收者”。
-     */
-    public FriendChat(String oneToAnother) {
-        this(oneToAnother, true);
-    }
-
-    private FriendChat(String title, boolean appendSuffix) {
         jta = new JTextArea();// 多行文本框
         jta.setForeground(Color.red);
         jsp = new JScrollPane(jta);
@@ -49,9 +49,9 @@ public class FriendChat extends JFrame implements ActionListener {
 
         this.setSize(350, 250);
         this.setLocationRelativeTo(null);
-        // 实验 9：关闭聊天窗口时不能退出整个客户端，主窗口要继续保留
+        // 实验 9：关闭聊天窗口时不能退出整个客户端
         this.setDefaultCloseOperation(DISPOSE_ON_CLOSE);
-        this.setTitle(appendSuffix ? title + " 的聊天界面" : title);
+        this.setTitle(sender + " to " + receiver + " 的聊天界面");
         this.setIconImage(ImageLoader.load("images/duck2.gif").getImage());
         this.setVisible(true);
     }
@@ -59,12 +59,26 @@ public class FriendChat extends JFrame implements ActionListener {
     @Override
     public void actionPerformed(ActionEvent e) {
         if (e.getSource() == jb) {
-            jta.append(jtf.getText() + "\r\n");
+            String content = jtf.getText();
+            if (content.trim().isEmpty()) {
+                return;
+            }
+
+            // 实验 8：先在本窗口显示自己发送的内容
+            jta.append(content + "\r\n");
+
+            // 实验 15：创建聊天消息对象并发送到服务器
+            Message mess = new Message();
+            mess.setMessageType(MessageType.COMMON_CHAT_MESSAGE);
+            mess.setSender(sender);
+            mess.setReceiver(receiver);
+            mess.setContent(content);
+            try {
+                YychatClientConnection.send(mess);
+            } catch (IOException ex) {
+                jta.append("发送失败：" + ex.getMessage() + "\r\n");
+            }
             jtf.setText("");
         }
-    }
-
-    public static void main(String[] args) {
-        new FriendChat();
     }
 }
