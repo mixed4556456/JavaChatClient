@@ -8,6 +8,10 @@
     ],
     // 配置Java项目输出路径
     "java.project.outputPath": "bin",
+    // 让 VS Code 的 Java 项目识别 lib 下的 MySQL Connector/J 和 H2 驱动
+    "java.project.referencedLibraries": [
+        "lib/**/*.jar"
+    ],
     // 启动前强制构建，避免运行到过期的 .class（JDK 版本不一致会报 UnsupportedClassVersionError）
     "java.debug.settings.forceBuildBeforeLaunch": true
 }

@@ -16,6 +16,7 @@ import com.yychat.control.YychatServer;
 /**
  * 实验 10：服务器端界面。
  * 实验 11：点击“启动服务器”后创建 YychatServer 并监听 3456 端口。
+ * 补充：点击“停止服务器”可关闭监听并断开当前在线用户。
  */
 public class StartServer extends JFrame implements ActionListener {
     JButton jb1;
@@ -27,6 +28,7 @@ public class StartServer extends JFrame implements ActionListener {
         jb1.addActionListener(this);// 实验 11：在启动按钮上添加动作监听器
         jb1.setFont(new Font("宋体", Font.BOLD, 25));
         jb2 = new JButton("停止服务器");
+        jb2.addActionListener(this);
         jb2.setFont(new Font("宋体", Font.BOLD, 25));
 
         this.setLayout(new GridLayout(1, 2));// 网格布局
@@ -58,6 +60,11 @@ public class StartServer extends JFrame implements ActionListener {
                 }
             } catch (IOException ex) {
                 JOptionPane.showMessageDialog(this, "服务器启动失败：" + ex.getMessage());
+            }
+        } else if (e.getSource() == jb2) {
+            if (server != null && server.isRunning()) {
+                server.stop();
+                System.out.println("服务器已停止");
             }
         }
     }

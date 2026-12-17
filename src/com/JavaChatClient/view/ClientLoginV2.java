@@ -83,7 +83,7 @@ public class ClientLoginV2 extends JFrame implements ActionListener {
         this.setLocationRelativeTo(null);// 设置相对位置为null
         this.setSize(350, 250);// 窗体大小
         this.setDefaultCloseOperation(EXIT_ON_CLOSE);// 点击窗体的关闭按钮时，退出程序
-        this.setTitle("JAVA 教学聊天室");// 设置窗体标题
+        this.setTitle("YY 聊天");// 设置窗体标题
         this.setVisible(true);// 显示窗体可视化
     }
 

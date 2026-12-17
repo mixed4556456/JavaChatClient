@@ -199,6 +199,15 @@ public final class DBUtil {
             psmt.setString(2, "蓝天");
             psmt.setInt(3, 1);
             psmt.addBatch();
+            // 互为好友，便于开箱即用演示双向聊天
+            psmt.setString(1, "大海");
+            psmt.setString(2, "pdh");
+            psmt.setInt(3, 1);
+            psmt.addBatch();
+            psmt.setString(1, "蓝天");
+            psmt.setString(2, "pdh");
+            psmt.setInt(3, 1);
+            psmt.addBatch();
             psmt.executeBatch();
         }
     }

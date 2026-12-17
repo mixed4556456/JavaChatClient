@@ -35,7 +35,9 @@ CREATE TABLE IF NOT EXISTS userrelation (
 
 INSERT IGNORE INTO userrelation (masteruser, slaveuser, relation) VALUES
     ('pdh', '大海', 1),
-    ('pdh', '蓝天', 1);
+    ('pdh', '蓝天', 1),
+    ('大海', 'pdh', 1),
+    ('蓝天', 'pdh', 1);
 
 CREATE TABLE IF NOT EXISTS message (
     id INT(11) NOT NULL AUTO_INCREMENT,
