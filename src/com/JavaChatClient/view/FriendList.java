@@ -7,6 +7,7 @@ import java.awt.event.MouseEvent;
 import java.awt.event.MouseListener;
 import java.util.HashMap;
 import javax.swing.*;
+import com.yychat.model.Message;
 
 // 继承 JFrame 作为主窗口
 public class FriendList extends JFrame implements ActionListener, MouseListener {
@@ -56,12 +57,15 @@ public class FriendList extends JFrame implements ActionListener, MouseListener 
         friendListPanel = new JPanel(new GridLayout(MYFRIENDCOUNT, 1));
         
         for (int i = 0; i < friendLabel.length; i++) {
-            // 随机生成图片路径 (假设 images 文件夹下有 0.jpg 到 5.jpg)
-            String imageStr = "images/" + (int)(Math.random() * 6) + ".jpg"; 
+            // 实验 17：好友图标使用固定图片，全部默认是非激活状态
+            String imageStr = "images/" + (i % 6) + ".jpg";
             ImageIcon imageIcon = ImageLoader.load(imageStr);
             
-            // 创建标签：显示 "i号好友" 和对应的随机头像，左对齐
+            // 创建标签：显示 "i号好友" 和对应的固定头像，左对齐
             friendLabel[i] = new JLabel(i + "号好友", imageIcon, JLabel.LEFT);
+            if (!name.equals(String.valueOf(i))) {
+                friendLabel[i].setEnabled(false);
+            }
             // 实验 9：好友标签响应鼠标悬停和双击
             friendLabel[i].addMouseListener(this);
             
@@ -177,6 +181,28 @@ public class FriendList extends JFrame implements ActionListener, MouseListener 
             String toName = label.getText();
             // 实验 15/16：创建聊天窗口并保存到 HashMap 中
             openChatWindow(toName);
+        }
+    }
+
+    /**
+     * 实验 17：根据服务器返回的在线好友名字字符串，激活对应好友图标。
+     * 当前版本好友名字是数字编号。
+     */
+    public void activeOnLineFriendIcon(Message mess) {
+        String onlineFriend = mess.getContent();
+        if (onlineFriend == null) {
+            return;
+        }
+        String[] onlineFriendName = onlineFriend.split(" ");
+        for (int i = 1; i < onlineFriendName.length; i++) {
+            try {
+                int index = Integer.parseInt(onlineFriendName[i].trim());
+                if (index >= 0 && index < friendLabel.length) {
+                    friendLabel[index].setEnabled(true);
+                }
+            } catch (NumberFormatException ignored) {
+                // 非数字用户名在本阶段暂不处理
+            }
         }
     }
 

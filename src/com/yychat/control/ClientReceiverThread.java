@@ -6,6 +6,7 @@ import java.io.ObjectInputStream;
 import java.net.Socket;
 import java.net.SocketException;
 import javax.swing.SwingUtilities;
+import com.JavaChatClient.view.ClientLoginV2;
 import com.JavaChatClient.view.FriendChat;
 import com.JavaChatClient.view.FriendList;
 import com.yychat.model.Message;
@@ -58,6 +59,14 @@ public class ClientReceiverThread extends Thread {
                     fc.append(mess);
                 } else {
                     System.out.println("请打开 " + receiver + "to" + sender + " 的聊天界面");
+                }
+            });
+        } else if (MessageType.RESPONSE_ONLINE_FRIEND.equals(mess.getMessageType())) {
+            // 实验 17：激活在线好友图标
+            SwingUtilities.invokeLater(() -> {
+                FriendList friendList = ClientLoginV2.hmFriendList.get(mess.getReceiver());
+                if (friendList != null) {
+                    friendList.activeOnLineFriendIcon(mess);
                 }
             });
         }

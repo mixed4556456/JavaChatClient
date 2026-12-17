@@ -3,11 +3,17 @@ package com.JavaChatClient.view;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.io.IOException;
+import java.util.HashMap;
 import javax.swing.*;
 import com.yychat.control.YychatClientConnection;
+import com.yychat.model.Message;
+import com.yychat.model.MessageType;
 import com.yychat.model.User;
 
 public class ClientLoginV2 extends JFrame implements ActionListener {
+    // 实验 17：保存用户名对应的好友列表窗口
+    public static HashMap<String, FriendList> hmFriendList = new HashMap<>();
     JLabel j1;// 定义标签组件
     JButton jb1, jb2, jb3;
     JPanel jp;
@@ -94,11 +100,28 @@ public class ClientLoginV2 extends JFrame implements ActionListener {
             String password = new String(jpf.getPassword()).trim();
             User user = new User(name, password);
             if (YychatClientConnection.loginValidate(user)) {
-                new FriendList(name);
+                // 实验 17：创建好友列表后保存到 HashMap，并请求在线好友名单
+                FriendList friendList = new FriendList(name);
+                hmFriendList.put(name, friendList);
+                sendOnlineFriendRequest(name);
                 this.dispose();
             } else {
                 JOptionPane.showMessageDialog(this, "密码错误，请重新登陆！");
             }
+        }
+    }
+
+    /**
+     * 实验 17：向服务器请求在线好友名字。
+     */
+    private void sendOnlineFriendRequest(String name) {
+        Message mess = new Message();
+        mess.setSender(name);
+        mess.setMessageType(MessageType.REQUEST_ONLINE_FRIEND);
+        try {
+            YychatClientConnection.send(mess);
+        } catch (IOException e) {
+            e.printStackTrace();
         }
     }
 

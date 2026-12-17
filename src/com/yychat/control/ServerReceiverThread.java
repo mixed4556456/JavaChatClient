@@ -99,6 +99,18 @@ public class ServerReceiverThread extends Thread {
             } else {
                 System.out.println(receiver + " 不在线");
             }
+        } else if (MessageType.REQUEST_ONLINE_FRIEND.equals(mess.getMessageType())) {
+            // 实验 17：把当前所有在线用户名拼成 " 名字1 名字2" 返回给请求者
+            StringBuilder onlineFriend = new StringBuilder();
+            for (String onlineUser : YychatServer.hmSocket.keySet()) {
+                onlineFriend.append(" ").append(onlineUser);
+            }
+            Message response = new Message();
+            response.setReceiver(mess.getSender());
+            response.setSender("server");
+            response.setMessageType(MessageType.RESPONSE_ONLINE_FRIEND);
+            response.setContent(onlineFriend.toString());
+            YychatServer.sendMessage(mess.getSender(), response);
         }
     }
 

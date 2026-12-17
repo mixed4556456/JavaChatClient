@@ -6,6 +6,7 @@ import java.net.ServerSocket;
 import java.net.Socket;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import com.yychat.model.Message;
 
 /**
  * YYchat 服务器端核心类。
@@ -78,6 +79,21 @@ public class YychatServer {
         }
         hmSocket.clear();
         hmOut.clear();
+    }
+
+    /**
+     * 实验 17：向指定在线用户发送消息。
+     */
+    public static void sendMessage(String receiver, Message mess) throws IOException {
+        ObjectOutputStream out = hmOut.get(receiver);
+        if (out == null || hmSocket.get(receiver) == null) {
+            throw new IOException(receiver + " 不在线");
+        }
+        synchronized (out) {
+            out.writeObject(mess);
+            out.flush();
+            out.reset();
+        }
     }
 
     public boolean isRunning() {
