@@ -4,6 +4,7 @@ import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import javax.swing.*;
+import com.yychat.control.YychatClientConnection;
 
 public class ClientLoginV2 extends JFrame implements ActionListener {
     JLabel j1;// 定义标签组件
@@ -88,6 +89,8 @@ public class ClientLoginV2 extends JFrame implements ActionListener {
                 JOptionPane.showMessageDialog(this, "请输入YY号码！");
                 return;
             }
+            // 实验 12：点击登录按钮后连接服务器
+            new YychatClientConnection();
             new FriendList(name);
             this.dispose();
         }
