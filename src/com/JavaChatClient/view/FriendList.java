@@ -207,6 +207,20 @@ public class FriendList extends JFrame implements ActionListener, MouseListener 
     }
 
     /**
+     * 实验 18：有新的用户上线时，激活其好友图标。
+     */
+    public void activeNewOnLineFriendIcon(String newOnlineFriend) {
+        try {
+            int index = Integer.parseInt(newOnlineFriend.trim());
+            if (index >= 0 && index < friendLabel.length) {
+                friendLabel[index].setEnabled(true);
+            }
+        } catch (NumberFormatException ignored) {
+            // 非数字用户名在本阶段暂不处理
+        }
+    }
+
+    /**
      * 创建或复用与某个好友的聊天窗口。
      */
     public FriendChat openChatWindow(String toName) {

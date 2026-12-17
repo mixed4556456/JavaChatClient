@@ -111,6 +111,20 @@ public class ServerReceiverThread extends Thread {
             response.setMessageType(MessageType.RESPONSE_ONLINE_FRIEND);
             response.setContent(onlineFriend.toString());
             YychatServer.sendMessage(mess.getSender(), response);
+        } else if (MessageType.NEW_ONLINE_TO_ALL_FRIEND.equals(mess.getMessageType())) {
+            // 实验 18：把“新用户上线”通知广播给所有在线用户
+            String newOnlineUser = mess.getSender();
+            for (String onlineUser : YychatServer.hmSocket.keySet()) {
+                Message notification = new Message();
+                notification.setMessageType(MessageType.NEW_ONLINE_FRIEND);
+                notification.setSender(newOnlineUser);
+                notification.setReceiver(onlineUser);
+                try {
+                    YychatServer.sendMessage(onlineUser, notification);
+                } catch (IOException e) {
+                    System.out.println("通知用户 " + onlineUser + " 失败：" + e.getMessage());
+                }
+            }
         }
     }
 

@@ -69,6 +69,14 @@ public class ClientReceiverThread extends Thread {
                     friendList.activeOnLineFriendIcon(mess);
                 }
             });
+        } else if (MessageType.NEW_ONLINE_FRIEND.equals(mess.getMessageType())) {
+            // 实验 18：有新用户上线，激活其好友图标
+            SwingUtilities.invokeLater(() -> {
+                FriendList friendList = ClientLoginV2.hmFriendList.get(mess.getReceiver());
+                if (friendList != null) {
+                    friendList.activeNewOnLineFriendIcon(mess.getSender());
+                }
+            });
         }
     }
 }

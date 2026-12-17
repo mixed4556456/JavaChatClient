@@ -115,11 +115,17 @@ public class ClientLoginV2 extends JFrame implements ActionListener {
      * 实验 17：向服务器请求在线好友名字。
      */
     private void sendOnlineFriendRequest(String name) {
-        Message mess = new Message();
-        mess.setSender(name);
-        mess.setMessageType(MessageType.REQUEST_ONLINE_FRIEND);
         try {
-            YychatClientConnection.send(mess);
+            Message request = new Message();
+            request.setSender(name);
+            request.setMessageType(MessageType.REQUEST_ONLINE_FRIEND);
+            YychatClientConnection.send(request);
+
+            // 实验 18：通知服务器自己上线，让其他在线用户激活自己的图标
+            Message newOnline = new Message();
+            newOnline.setSender(name);
+            newOnline.setMessageType(MessageType.NEW_ONLINE_TO_ALL_FRIEND);
+            YychatClientConnection.send(newOnline);
         } catch (IOException e) {
             e.printStackTrace();
         }

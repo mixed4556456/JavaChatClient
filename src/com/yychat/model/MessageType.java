@@ -11,4 +11,7 @@ public interface MessageType {
     // 实验 17：请求在线好友名单 / 服务器返回在线好友名单
     String REQUEST_ONLINE_FRIEND = "4";
     String RESPONSE_ONLINE_FRIEND = "5";
+    // 实验 18：客户端通知服务器自己上线 / 服务器通知在线用户有新用户上线
+    String NEW_ONLINE_TO_ALL_FRIEND = "6";
+    String NEW_ONLINE_FRIEND = "7";
 }
