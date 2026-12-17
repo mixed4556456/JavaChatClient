@@ -1,9 +1,11 @@
 package com.JavaChatClient.view;
 
 import java.awt.*;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
 import javax.swing.*;
 
-public class ClientLoginV2 extends JFrame {
+public class ClientLoginV2 extends JFrame implements ActionListener {
     JLabel j1;// 定义标签组件
     JButton jb1, jb2, jb3;
     JPanel jp;
@@ -56,6 +58,7 @@ public class ClientLoginV2 extends JFrame {
 
         this.add(jtp, "Center");// 选项卡面板添加到窗体中部
         jb1 = new JButton(ImageLoader.load("images/login.gif"));// 图片按钮
+        jb1.addActionListener(this);// 实验 7：登录按钮注册监听器
         jb2 = new JButton(ImageLoader.load("images/register.gif"));// 注册按钮
         jb3 = new JButton(ImageLoader.load("images/cancel.gif"));// 取消按钮
 
@@ -72,6 +75,22 @@ public class ClientLoginV2 extends JFrame {
         this.setDefaultCloseOperation(EXIT_ON_CLOSE);// 点击窗体的关闭按钮时，退出程序
         this.setTitle("JAVA 教学聊天室");// 设置窗体标题
         this.setVisible(true);// 显示窗体可视化
+    }
+
+    /**
+     * 实验 7：点击登录按钮，读取 YY 号码，打开好友列表并关闭登录窗口。
+     */
+    @Override
+    public void actionPerformed(ActionEvent e) {
+        if (e.getSource() == jb1) {
+            String name = jtf.getText().trim();
+            if (name.isEmpty()) {
+                JOptionPane.showMessageDialog(this, "请输入YY号码！");
+                return;
+            }
+            new FriendList(name);
+            this.dispose();
+        }
     }
 
     public static void main(String[] args) {

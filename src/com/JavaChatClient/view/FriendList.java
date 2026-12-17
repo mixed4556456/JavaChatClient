@@ -26,7 +26,15 @@ public class FriendList extends JFrame {
     final int STRANGERCOUNT = 20; // 20个陌生人
     JLabel strangerLabel[] = new JLabel[STRANGERCOUNT];
 
+    // 实验 7：登录成功后传入当前用户的名字
+    String name;
+
     public FriendList() {
+        this("测试用户");
+    }
+
+    public FriendList(String name) {
+        this.name = name;
         // 卡片布局：提前声明，方便下面的按钮监听器直接捕获
         CardLayout cl = new CardLayout();
 
@@ -130,7 +138,7 @@ public class FriendList extends JFrame {
         this.setIconImage(ImageLoader.load("images/duck2.gif").getImage());
         
         // 设置窗口基本属性（建议补充，否则窗口可能不显示）
-        this.setTitle("QQ Chat");
+        this.setTitle(name + " 的好友列表");
         this.setSize(300, 600);
         this.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         this.setLocationRelativeTo(null);
@@ -138,7 +146,7 @@ public class FriendList extends JFrame {
     }
 
     public static void main(String[] args) {
-        new FriendList();
+        new FriendList("测试用户");
     }
 }
     
