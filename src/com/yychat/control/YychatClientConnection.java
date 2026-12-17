@@ -39,6 +39,24 @@ public class YychatClientConnection {
     }
 
     /**
+     * 实验 22：注册新用户。注册使用独立的 Socket，注册完成后关闭。
+     */
+    public static synchronized boolean registerUser(User user) {
+        boolean registerSuccess = false;
+        try (Socket socket = new Socket(getHost(), getPort());
+             ObjectOutputStream oos = new ObjectOutputStream(socket.getOutputStream())) {
+            oos.writeObject(user);
+            oos.flush();
+            ObjectInputStream ois = new ObjectInputStream(socket.getInputStream());
+            Message mess = (Message) ois.readObject();
+            registerSuccess = MessageType.USER_REGISTER_SUCCESS.equals(mess.getMessageType());
+        } catch (IOException | ClassNotFoundException e) {
+            e.printStackTrace();
+        }
+        return registerSuccess;
+    }
+
+    /**
      * 实验 21：登录并返回服务器发送的 Message。
      * 消息 type 表示登录成功或失败，content 保存全部好友名字。
      */

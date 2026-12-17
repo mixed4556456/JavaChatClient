@@ -15,6 +15,7 @@ import java.sql.Statement;
  * 实验 19：查询 user 表验证登录。
  * 实验 20：把连接和登录验证数据库代码封装到 DBUtil。
  * 实验 21：从 userrelation 表查询好友列表。
+ * 实验 22：查询用户名是否存在，并向 user 表注册新用户。
  *
  * 默认连接 MySQL 的 yychat2022s 数据库；如果本机没有启动 MySQL，
  * 会自动回退到项目目录下的 H2 文件数据库（data/yychat），便于直接运行。
@@ -209,6 +210,41 @@ public final class DBUtil {
             e.printStackTrace();
         }
         return allFriend;
+    }
+
+    /**
+     * 实验 22：查询 user 表中是否存在指定用户名。
+     */
+    public static synchronized boolean seekUser(String userName) {
+        boolean seekSuccess = false;
+        String userQueryStr = "select * from user where username=?";
+        try (PreparedStatement psmt = getConnection().prepareStatement(userQueryStr)) {
+            psmt.setString(1, userName);
+            try (ResultSet rs = psmt.executeQuery()) {
+                seekSuccess = rs.next();
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return seekSuccess;
+    }
+
+    /**
+     * 实验 22：向 user 表插入新注册的用户。
+     *
+     * @return 成功插入的记录数，失败返回 0
+     */
+    public static synchronized int insertIntoUser(String userName, String password) {
+        int count = 0;
+        String userInsertStr = "insert into user(username,password) values(?,?)";
+        try (PreparedStatement psmt = getConnection().prepareStatement(userInsertStr)) {
+            psmt.setString(1, userName);
+            psmt.setString(2, password);
+            count = psmt.executeUpdate();
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return count;
     }
 
     public static synchronized boolean loginValidate(String userName, String password) {

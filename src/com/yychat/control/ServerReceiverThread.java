@@ -9,6 +9,7 @@ import java.net.SocketException;
 import com.yychat.model.Message;
 import com.yychat.model.MessageType;
 import com.yychat.model.User;
+import com.yychat.model.UserType;
 
 /**
  * 服务器端为每个客户端创建的接收线程。
@@ -17,6 +18,7 @@ import com.yychat.model.User;
  * 实验 16：把聊天消息转发给接收方。
  * 实验 19：登录密码从数据库 user 表中查询。
  * 实验 21：登录成功后从数据库读取好友列表并返回给客户端。
+ * 实验 22：根据 User.userType 处理新用户注册。
  */
 public class ServerReceiverThread extends Thread {
     private final Socket socket;
@@ -47,6 +49,29 @@ public class ServerReceiverThread extends Thread {
             out.flush();
 
             Message response = new Message();
+            // 实验 22：根据 userType 区分注册请求和登录请求
+            if (UserType.USER_REGISTER.equals(user.getUserType())) {
+                String userName = user.getUserName();
+                String password = user.getPassword();
+                if (userName == null || userName.trim().isEmpty()
+                        || password == null || password.isEmpty()
+                        || userName.length() > 20 || password.length() > 20) {
+                    response.setMessageType(MessageType.USER_REGISTER_FAILURE);
+                } else if (DBUtil.seekUser(userName)) {
+                    // 有同名用户，不能注册
+                    response.setMessageType(MessageType.USER_REGISTER_FAILURE);
+                } else if (DBUtil.insertIntoUser(userName, password) > 0) {
+                    response.setMessageType(MessageType.USER_REGISTER_SUCCESS);
+                } else {
+                    response.setMessageType(MessageType.USER_REGISTER_FAILURE);
+                }
+                out.writeObject(response);
+                out.flush();
+                out.reset();
+                // 注册完成后关闭 Socket，由 finally 统一关闭
+                return;
+            }
+
             // 实验 19/20：调用 DBUtil 查询数据库 user 表验证用户名和密码
             boolean loginSuccess = DBUtil.loginValidate(user.getUserName(), user.getPassword());
             if (!loginSuccess) {

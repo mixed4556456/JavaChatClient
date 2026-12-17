@@ -10,6 +10,7 @@ import com.yychat.control.YychatClientConnection;
 import com.yychat.model.Message;
 import com.yychat.model.MessageType;
 import com.yychat.model.User;
+import com.yychat.model.UserType;
 
 public class ClientLoginV2 extends JFrame implements ActionListener {
     // 实验 17：保存用户名对应的好友列表窗口
@@ -68,6 +69,7 @@ public class ClientLoginV2 extends JFrame implements ActionListener {
         jb1 = new JButton(ImageLoader.load("images/login.gif"));// 图片按钮
         jb1.addActionListener(this);// 实验 7：登录按钮注册监听器
         jb2 = new JButton(ImageLoader.load("images/register.gif"));// 注册按钮
+        jb2.addActionListener(this);// 实验 22：注册按钮注册监听器
         jb3 = new JButton(ImageLoader.load("images/cancel.gif"));// 取消按钮
 
         jp = new JPanel();// 创建面板对象
@@ -88,18 +90,50 @@ public class ClientLoginV2 extends JFrame implements ActionListener {
     /**
      * 实验 7：点击登录按钮，读取 YY 号码，打开好友列表并关闭登录窗口。
      * 实验 21：根据数据库返回的好友名字动态生成好友列表。
+     * 实验 22：点击注册按钮，把新用户写入数据库。
      */
     @Override
     public void actionPerformed(ActionEvent e) {
+        if (e.getSource() == jb2) {
+            // 实验 22：读取用户名和密码，发送注册请求
+            String name = jtf.getText().trim();
+            String password = new String(jpf.getPassword()).trim();
+            if (name.isEmpty()) {
+                JOptionPane.showMessageDialog(this, "请输入YY号码！");
+                return;
+            }
+            if (password.isEmpty()) {
+                JOptionPane.showMessageDialog(this, "请输入YY密码！");
+                return;
+            }
+            if (name.length() > 20 || password.length() > 20) {
+                JOptionPane.showMessageDialog(this, "YY号码和密码不能超过20个字符！");
+                return;
+            }
+            User user = new User(name, password);
+            user.setUserType(UserType.USER_REGISTER);
+            if (YychatClientConnection.registerUser(user)) {
+                JOptionPane.showMessageDialog(this, name + " 用户，注册成功了！");
+            } else {
+                JOptionPane.showMessageDialog(this, "用户名重复，请重新注册！");
+            }
+            return;
+        }
+
         if (e.getSource() == jb1) {
             String name = jtf.getText().trim();
             if (name.isEmpty()) {
                 JOptionPane.showMessageDialog(this, "请输入YY号码！");
                 return;
             }
-            // 实验 12/13：把用户名和密码封装成 User 发送给服务器
             String password = new String(jpf.getPassword()).trim();
+            if (password.isEmpty()) {
+                JOptionPane.showMessageDialog(this, "请输入YY密码！");
+                return;
+            }
+            // 实验 12/13：把用户名和密码封装成 User 发送给服务器
             User user = new User(name, password);
+            user.setUserType(UserType.USER_LOGIN_VALIDATE);
             // 实验 21：登录验证消息的 content 保存数据库中的全部好友名字
             Message mess = YychatClientConnection.loginValidate1(user);
             if (mess != null

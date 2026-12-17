@@ -14,4 +14,7 @@ public interface MessageType {
     // 实验 18：客户端通知服务器自己上线 / 服务器通知在线用户有新用户上线
     String NEW_ONLINE_TO_ALL_FRIEND = "6";
     String NEW_ONLINE_FRIEND = "7";
+    // 实验 22：用户注册成功 / 失败（用户名重复等）
+    String USER_REGISTER_SUCCESS = "8";
+    String USER_REGISTER_FAILURE = "9";
 }
