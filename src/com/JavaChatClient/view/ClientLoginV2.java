@@ -97,7 +97,7 @@ public class ClientLoginV2 extends JFrame implements ActionListener {
                 new FriendList(name);
                 this.dispose();
             } else {
-                JOptionPane.showMessageDialog(this, "连接服务器失败，请稍后再试！");
+                JOptionPane.showMessageDialog(this, "密码错误，请重新登陆！");
             }
         }
     }

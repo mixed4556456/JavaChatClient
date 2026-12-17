@@ -3,13 +3,17 @@ package com.yychat.control;
 import java.io.EOFException;
 import java.io.IOException;
 import java.io.ObjectInputStream;
+import java.io.ObjectOutputStream;
 import java.net.Socket;
 import java.net.SocketException;
+import com.yychat.model.Message;
+import com.yychat.model.MessageType;
 import com.yychat.model.User;
 
 /**
  * 服务器端为每个客户端创建的接收线程。
  * 实验 13：读取客户端发送的 User 对象并打印。
+ * 实验 14：验证密码并把登录结果 Message 发送回客户端。
  */
 public class ServerReceiverThread extends Thread {
     private final Socket socket;
@@ -22,13 +26,28 @@ public class ServerReceiverThread extends Thread {
 
     @Override
     public void run() {
-        try (ObjectInputStream in = new ObjectInputStream(socket.getInputStream())) {
+        try (ObjectInputStream in = new ObjectInputStream(socket.getInputStream());
+             ObjectOutputStream out = new ObjectOutputStream(socket.getOutputStream())) {
             Object first = in.readObject();
-            if (first instanceof User user) {
-                System.out.println("收到登录请求：用户名=" + user.getUserName()
-                        + "，密码=" + user.getPassword());
+            if (!(first instanceof User user)) {
+                return;
             }
-            // 当前连接还要继续接收后续实验中的 Message 对象
+            System.out.println("收到登录请求：用户名=" + user.getUserName()
+                    + "，密码=" + user.getPassword());
+
+            Message response = new Message();
+            if ("123456".equals(user.getPassword())) {
+                response.setMessageType(MessageType.LOGIN_VALIDATE_SUCCESS);
+                out.writeObject(response);
+                out.flush();
+            } else {
+                response.setMessageType(MessageType.LOGIN_VALIDATE_FAILURE);
+                out.writeObject(response);
+                out.flush();
+                return; // 登录失败，关闭连接
+            }
+
+            // 登录成功后连接保持，继续接收后续实验中的 Message 对象
             while (true) {
                 in.readObject();
             }
